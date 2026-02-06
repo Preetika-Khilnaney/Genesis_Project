@@ -1,5 +1,10 @@
-from src.ai.artha_ai_layer import ArthaIAILayer
+import sys
 import os
+
+# Add project root to path
+sys.path.insert(0, os.path.abspath('.'))
+
+from src.ai.artha_ai_layer import ArthaIAILayer
 
 if __name__ == "__main__":
     ai_layer = ArthaIAILayer()
@@ -10,4 +15,9 @@ if __name__ == "__main__":
     if not os.path.exists(csv_path):
         raise FileNotFoundError(f"CSV not found at {csv_path}")
 
+    print("=" * 80)
+    print("TRAINING AI LAYER")
+    print("=" * 80)
     ai_layer.train(csv_path, save_path=model_path)
+    print("\n✅ AI Layer training complete!")
+    print(f"✅ Model saved to: {model_path}")

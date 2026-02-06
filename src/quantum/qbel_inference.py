@@ -3,6 +3,9 @@ from qiskit import QuantumCircuit
 from qiskit_aer import Aer
 from qiskit.quantum_info import Statevector
 
+from src.preprocessing.scaler import scale_features_with_params
+from src.quantum.qbel_model import QBELModel
+
 
 # ---------------------------------------------------------
 # Behavioral state mapping
@@ -66,13 +69,14 @@ def _build_qbel_circuit(features, params):
 # ---------------------------------------------------------
 # Public inference API
 # ---------------------------------------------------------
-def run_qbel_inference(features, trained_params):
+def run_qbel_inference(features, trained_params, meta=None):
     """
     Runs QBEL inference for a single customer.
 
     Args:
         features        : np.ndarray, shape (>=2,)
-        trained_params  : np.ndarray, shape (4,)
+        trained_params  : np.ndarray
+        meta            : dict with feature_mins/feature_maxs, optional
 
     Returns:
         dict with:
@@ -82,22 +86,32 @@ def run_qbel_inference(features, trained_params):
     """
     features = np.asarray(features, dtype=float)
 
-    # Defensive clipping
-    features = np.clip(features, 0.0, 1.0)
+    # Scale using training-time min/max if available
+    if meta is not None and "feature_mins" in meta and "feature_maxs" in meta:
+        features = scale_features_with_params(
+            features,
+            meta["feature_mins"],
+            meta["feature_maxs"],
+        )
+    else:
+        # Defensive clipping (fallback)
+        features = np.clip(features, 0.0, 1.0)
 
-    # Build circuit
-    qc = _build_qbel_circuit(features, trained_params)
-
-    # Statevector simulation (fast, deterministic)
-    backend = Aer.get_backend("statevector_simulator")
-    state = Statevector.from_instruction(qc)
+    # Build circuit using the same model architecture as training
+    n_layers = meta.get("n_layers", 2) if meta else 2
+    model = QBELModel(n_qubits=2, n_layers=n_layers)
+    probs = model.forward(features, trained_params)
 
     # Basis probabilities
-    probs = state.probabilities_dict()
-    basis_probs = {k: float(v) for k, v in probs.items()}
+    basis_probs = {
+        "00": float(probs[0]),
+        "01": float(probs[1]),
+        "10": float(probs[2]),
+        "11": float(probs[3]),
+    }
 
     # Aggregate to behavioral states
-    psi = _aggregate_behavior_probs(basis_probs)
+    psi = model.aggregate_behavior(probs)
     dominant_state = BEHAVIOR_STATES[int(np.argmax(psi))]
 
     return {

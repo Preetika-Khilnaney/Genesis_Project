@@ -4,3 +4,4 @@ scikit-learn
 qiskit
 qiskit-aer
 pyyaml
+scipy

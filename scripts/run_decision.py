@@ -45,6 +45,10 @@ def main():
     # PRINT OUTPUT (YOUR DESIRED FORMAT)
     # ==================================================
 
+    print("\n" + "=" * 80)
+    print("ARTHAIQ DECISION INTELLIGENCE REPORT")
+    print("=" * 80)
+
     print("\n--- AI Layer Outputs ---")
     print(f"Risk Score:              {ai['risk_score']:.4f}")
     print(f"Risk Category:           {ai['risk_category']}")
@@ -63,9 +67,52 @@ def main():
     print(f"CONSTRAINED  : {q['psi'][1]:.4f}")
     print(f"AVOIDANT     : {q['psi'][2]:.4f}")
 
+    print(f"\nDominant State: {q['dominant_state']}")
+    print(f"Quantum Stress Index: {decision['quantum_stress']:.4f}")
+    print(f"Final Risk Band: {decision['final_risk_band']}")
+
     # ---------------- Action ----------------
-    print("\nRecommended action:")
-    print(decision["recommended_action"])
+    print("\n" + "=" * 80)
+    print("RECOMMENDED ACTION")
+    print("=" * 80)
+    print(f"Action: {decision['recommended_action']}")
+
+    # ---------------- NEW: Cost & Efficiency Metrics ----------------
+    cost = decision["cost_metrics"]
+    opt = decision["optimization"]
+    rec = decision["recovery_projection"]
+
+    print("\n" + "=" * 80)
+    print("💰 COST & EFFICIENCY METRICS")
+    print("=" * 80)
+
+    print(f"\nOperational Cost:        ₹{cost['action_cost']:.2f}")
+    print(f"Expected Recovery:       ₹{cost['expected_recovery']:.2f}")
+    print(f"Net Value:               ₹{cost['net_value']:.2f}")
+    print(f"ROI:                     {cost['roi']:.2f}%")
+    print(f"Cost Efficiency Score:   {cost['cost_efficiency_score']:.2f}x")
+    print(f"Action Effectiveness:    {cost['action_effectiveness']:.2f}")
+
+    print("\n" + "-" * 80)
+    print("OPTIMIZATION vs BASELINE")
+    print("-" * 80)
+    print(f"Baseline Action:         {opt['baseline_action']}")
+    print(f"Baseline Cost:           ₹{opt['baseline_cost']:.2f}")
+    print(f"💡 Cost Savings:          ₹{opt['cost_savings']:.2f}")
+    print(f"💡 Cost Reduction:        {opt['cost_reduction_pct']:.2f}%")
+    print(f"Baseline Recovery:       ₹{opt['baseline_expected_recovery']:.2f}")
+    print(f"💡 Recovery Improvement:  ₹{opt['recovery_improvement']:.2f}")
+    print(f"💡 Recovery Boost:        {opt['recovery_improvement_pct']:.2f}%")
+
+    print("\n" + "-" * 80)
+    print("RECOVERY PROJECTION")
+    print("-" * 80)
+    print(f"Expected Amount:         ₹{rec['expected_amount']:.2f}")
+    print(f"Outstanding Balance:     ₹{rec['outstanding_balance']:.2f}")
+    print(f"Recovery Rate:           {rec['recovery_rate']:.2f}%")
+    print(f"Expected in Days:        {rec['expected_recovery_days']:.2f}")
+
+    print("\n" + "=" * 80)
 
     # ---------------- Action Scores ----------------
     if "action_scores" in decision:
