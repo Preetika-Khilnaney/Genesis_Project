@@ -1,7 +1,11 @@
 def main():
+    import os
+    import sys
+    sys.path.insert(0, os.path.abspath('.'))
     from src.ai.artha_ai_layer import ArthaIAILayer
     from src.orchestration.decision_pipeline import ArthaIQDecisionPipeline
     import numpy as np
+    import pandas as pd
     print(">>> run_decision.py MODULE LOADED")
 
     # --------------------------------------------------
@@ -18,15 +22,9 @@ def main():
     # --------------------------------------------------
     # Sample customer
     # --------------------------------------------------
-    new_customer = {
-        "current_dpd": 5,
-        "missed_emi_6m": 1,
-        "on_time_payment_ratio_12m": 0.9,
-        "dpd_trend_slope_30d": 0.0,
-        "response_rate": 1.0,
-        "broken_ptp_count_90d": 0,
-        # plus all other AI-layer fields...
-    }
+    csv_path = "data/raw/arthaIQ_ai_layer_synth.csv"
+    df = pd.read_csv(csv_path)
+    new_customer = df.iloc[0].to_dict()
 
     # --------------------------------------------------
     # Run pipeline
